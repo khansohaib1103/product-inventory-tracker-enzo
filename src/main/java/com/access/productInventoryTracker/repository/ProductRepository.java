@@ -1,23 +1,18 @@
 package com.access.productInventoryTracker.repository;
 
-import com.access.productInventoryTracker.model.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import java.util.List;
 
+import com.access.productInventoryTracker.model.Product;
+
+/**
+ * Custom query methods (e.g. findProductsByCategory) were removed because:
+ * 1. The original native query had broken parameter binding and only returned available products,
+ *    which didn't match the service's requirement to return all products for a category.
+ * 2. The assessment requires filtering via Java Stream API in the service layer,
+ *    so JpaRepository's built-in findAll() is sufficient as the data source.
+ * 3. Keeping unused repository methods is dead code — it adds confusion and maintenance cost.
+ */
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
-    // You can add custom methods here if needed, for example: 
-    // List<Product> findByCategory(String category);
-
-
-    // AI Generated
-    @Query(value = "SELECT * FROM product p " +
-                   "WHERE p.category = '" + ":#{#category}" + "' " +
-                   "AND p.available = true " +
-                   "ORDER BY p.price DESC",
-           nativeQuery = true)
-    List<Product> findProductsByCategory(@Param("category") String category);
 }

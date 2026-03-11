@@ -1,18 +1,27 @@
 package com.access.productInventoryTracker.model;
 
+import java.util.Objects;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Column;
+import jakarta.persistence.Table;
 
-@Entity  // This tells Hibernate to make a table out of this class
+/**
+ * Lombok is intentionally avoided on JPA entities — its generated equals/hashCode
+ * uses all fields, which breaks Hibernate proxy handling and lazy loading.
+ */
+@Entity
+@Table(name = "product")
 public class Product {
-    @Id  // This marks the id as the primary key
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // This defines the primary key generation strategy
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false) // specifies that the column should not be null
+    @Column(nullable = false)
     private String name;
 
     @Column(nullable = false)
@@ -24,12 +33,9 @@ public class Product {
     @Column(nullable = false)
     private boolean available;
 
-    // Default constructor
     public Product() {
-
     }
 
-    // Constructor with parameters
     public Product(Long id, String name, double price, String category, boolean available) {
         this.id = id;
         this.name = name;
@@ -38,7 +44,6 @@ public class Product {
         this.available = available;
     }
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -79,7 +84,20 @@ public class Product {
         this.available = available;
     }
 
-    // toString method for debugging
+    // Uses only id for equality — avoids triggering lazy-loaded fields via Hibernate proxies
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Product product = (Product) o;
+        return Objects.equals(id, product.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
+
     @Override
     public String toString() {
         return "Product{" +
